@@ -1,0 +1,73 @@
+<!-- app/templates/clientes/detalle.html -->
+{% extends "base.html" %}
+{% block title %}{{ cliente["nombre"] }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <a href="/clientes" class="btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h2 class="page-title">{{ cliente["nombre"] }}</h2>
+        <a href="/clientes/{{ cliente['id'] }}/editar" class="btn-secondary">
+            <i class="bi bi-pencil"></i>
+        </a>
+    </div>
+
+    <div class="detail-card">
+        {% if cliente["telefono"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-telephone"></i> Teléfono</span>
+            <a href="tel:{{ cliente['telefono'] }}" class="detail-value link">
+                {{ cliente["telefono"] }}
+            </a>
+        </div>
+        {% endif %}
+        {% if cliente["direccion"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-geo-alt"></i> Dirección</span>
+            <span class="detail-value">{{ cliente["direccion"] }}</span>
+        </div>
+        {% endif %}
+        {% if cliente["notas"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-sticky"></i> Notas</span>
+            <span class="detail-value">{{ cliente["notas"] }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="seccion">
+        <div class="seccion-header">
+            <h3 class="seccion-titulo">Trabajos</h3>
+            <a href="/trabajos/nuevo?cliente_id={{ cliente['id'] }}" class="btn-primary">
+                <i class="bi bi-plus"></i> Nuevo
+            </a>
+        </div>
+
+        {% if trabajos %}
+        <div class="lista-cards">
+            {% for t in trabajos %}
+            <a href="/trabajos/{{ t['id'] }}" class="list-card">
+                <div class="list-card-main">
+                    <span class="list-card-title">{{ t["descripcion"] or "Sin descripción" }}</span>
+                    <span class="list-card-sub">{{ t["fecha"] }}</span>
+                </div>
+                <div class="list-card-right">
+                    <span class="monto">${{ "%.0f"|format(t["monto_cobrado"]) }}</span>
+                    <i class="bi bi-chevron-right list-card-arrow"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-briefcase"></i>
+            <p>Sin trabajos registrados</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

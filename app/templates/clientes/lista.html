@@ -1,0 +1,53 @@
+<!-- app/templates/clientes/lista.html -->
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <h2 class="page-title">Clientes</h2>
+        <a href="/clientes/nuevo" class="btn-primary">
+            <i class="bi bi-plus"></i> Nuevo
+        </a>
+    </div>
+
+    <form method="get" action="/clientes" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="buscar" value="{{ buscar }}"
+                   placeholder="Buscar por nombre o teléfono..." class="search-input">
+            {% if buscar %}
+            <a href="/clientes" class="search-clear"><i class="bi bi-x"></i></a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if clientes %}
+    <div class="lista-cards">
+        {% for c in clientes %}
+        <a href="/clientes/{{ c['id'] }}" class="list-card">
+            <div class="list-card-main">
+                <span class="list-card-title">{{ c["nombre"] }}</span>
+                {% if c["telefono"] %}
+                <span class="list-card-sub">
+                    <i class="bi bi-telephone"></i> {{ c["telefono"] }}
+                </span>
+                {% endif %}
+            </div>
+            <i class="bi bi-chevron-right list-card-arrow"></i>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <p>{{ "Sin resultados para \"" + buscar + "\"" if buscar else "Todavía no hay clientes" }}</p>
+        {% if not buscar %}
+        <a href="/clientes/nuevo" class="btn-primary">Agregar el primero</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
