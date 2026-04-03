@@ -479,3 +479,61 @@ body {
     gap: 0.6rem;
     margin-top: 1.4rem;
 }
+
+/* --- Stock --- */
+.stock-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+.stock-card-alerta { border-color: var(--accent); }
+.stock-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+}
+.stock-card-tipo { font-size: 0.95rem; }
+.stock-umbral { font-size: 0.72rem; color: var(--muted); }
+.stock-card-right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.stock-cantidad {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 600;
+    min-width: 2.5rem;
+    text-align: center;
+}
+.stock-bajo { color: var(--accent); }
+.stock-ajuste { display: flex; gap: 0.2rem; }
+.btn-ajuste {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color 0.15s, color 0.15s;
+}
+.btn-ajuste:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ajuste:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.82rem; }
+
+/* --- Input con sufijo --- */
+.input-suffix-wrap { display: flex; align-items: center; gap: 0.6rem; }
+.input-suffix-wrap input { flex: 1; }
+.input-suffix { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }

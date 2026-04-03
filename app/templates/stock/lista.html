@@ -1,0 +1,77 @@
+<!-- app/templates/stock/lista.html -->
+{% extends "base.html" %}
+{% block title %}Stock{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <h2 class="page-title">Stock</h2>
+        <a href="/stock/nuevo" class="btn-primary">
+            <i class="bi bi-plus"></i> Nuevo
+        </a>
+    </div>
+
+    {% if alertas %}
+    <div class="alerta-stock">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+            <strong>Stock bajo</strong>
+            <ul class="alerta-lista">
+                {% for item in alertas %}
+                <li>{{ item["tipo"] }} — {{ item["cantidad"] }} unidades</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if items %}
+    <div class="lista-cards">
+        {% for item in items %}
+        <div class="stock-card {% if item['cantidad'] <= item['umbral_alerta'] %}stock-card-alerta{% endif %}">
+            <div class="stock-card-info">
+                <span class="stock-card-tipo">{{ item["tipo"] }}</span>
+                {% if item["notas"] %}
+                <span class="list-card-sub">{{ item["notas"] }}</span>
+                {% endif %}
+                <span class="stock-umbral">alerta en {{ item["umbral_alerta"] }}</span>
+            </div>
+
+            <div class="stock-card-right">
+                <span class="stock-cantidad {% if item['cantidad'] <= item['umbral_alerta'] %}stock-bajo{% endif %}">
+                    {{ item["cantidad"] }}
+                </span>
+
+                <div class="stock-ajuste">
+                    <form method="post" action="/stock/{{ item['id'] }}/ajustar">
+                        <input type="hidden" name="ajuste" value="-1">
+                        <button type="submit" class="btn-ajuste" {% if item['cantidad'] <= 0 %}disabled{% endif %}>
+                            <i class="bi bi-dash"></i>
+                        </button>
+                    </form>
+                    <form method="post" action="/stock/{{ item['id'] }}/ajustar">
+                        <input type="hidden" name="ajuste" value="1">
+                        <button type="submit" class="btn-ajuste">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <a href="/stock/{{ item['id'] }}/editar" class="btn-secondary btn-sm">
+                    <i class="bi bi-pencil"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-box-seam"></i>
+        <p>Todavía no hay items en el stock</p>
+        <a href="/stock/nuevo" class="btn-primary">Agregar el primero</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
