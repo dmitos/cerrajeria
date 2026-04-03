@@ -1,0 +1,54 @@
+<!-- app/templates/trabajos/lista.html -->
+{% extends "base.html" %}
+{% block title %}Trabajos{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <h2 class="page-title">Trabajos</h2>
+        <a href="/trabajos/nuevo" class="btn-primary">
+            <i class="bi bi-plus"></i> Nuevo
+        </a>
+    </div>
+
+    <form method="get" action="/trabajos" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" name="buscar" value="{{ buscar }}"
+                   placeholder="Buscar por cliente o descripción..." class="search-input">
+            {% if buscar %}
+            <a href="/trabajos" class="search-clear"><i class="bi bi-x"></i></a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if trabajos %}
+    <div class="lista-cards">
+        {% for t in trabajos %}
+        <a href="/trabajos/{{ t['id'] }}" class="list-card">
+            <div class="list-card-main">
+                <span class="list-card-title">{{ t["descripcion"] or "Sin descripción" }}</span>
+                <span class="list-card-sub">
+                    {{ t["cliente_nombre"] or "Sin cliente" }} &middot; {{ t["fecha"] }}
+                </span>
+            </div>
+            <div class="list-card-right">
+                <span class="monto">${{ "%.0f"|format(t["monto_cobrado"]) }}</span>
+                <i class="bi bi-chevron-right list-card-arrow"></i>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-briefcase"></i>
+        <p>{{ "Sin resultados para \"" + buscar + "\"" if buscar else "Todavía no hay trabajos" }}</p>
+        {% if not buscar %}
+        <a href="/trabajos/nuevo" class="btn-primary">Registrar el primero</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

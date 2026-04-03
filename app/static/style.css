@@ -414,3 +414,68 @@ body {
 .detail-value { font-size: 0.92rem; text-align: right; }
 .detail-value.link { color: var(--accent); text-decoration: none; }
 .seccion-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
+
+/* --- Items trabajo --- */
+.items-section { margin-bottom: 1rem; }
+.item-row {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+}
+.item-row-fields { flex: 1; }
+.item-row-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.btn-remove-item {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.3rem;
+    font-size: 1rem;
+    transition: color 0.15s;
+    margin-top: 0.2rem;
+}
+.btn-remove-item:hover { color: var(--danger); }
+
+/* --- Tabla items detalle --- */
+.tabla-items {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.tabla-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+}
+.tabla-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 0.7rem 1rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+}
+.tabla-row:last-child { border-bottom: none; }
+.monto-grande {
+    font-family: var(--mono);
+    font-size: 1.15rem;
+    color: var(--success);
+    font-weight: 600;
+}
+
+/* --- Invoice actions --- */
+.invoice-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+}

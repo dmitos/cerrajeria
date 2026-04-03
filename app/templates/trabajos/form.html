@@ -1,0 +1,181 @@
+<!-- app/templates/trabajos/form.html -->
+{% extends "base.html" %}
+{% block title %}{{ "Editar trabajo" if trabajo else "Nuevo trabajo" }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <a href="{{ '/trabajos/' + trabajo['id']|string if trabajo else '/trabajos' }}" class="btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h2 class="page-title">{{ "Editar trabajo" if trabajo else "Nuevo trabajo" }}</h2>
+        <div></div>
+    </div>
+
+    <form method="post" action="{{ '/trabajos/' + trabajo['id']|string + '/editar' if trabajo else '/trabajos/nuevo' }}">
+
+        <div class="form-card">
+            <div class="field-group">
+                <label for="cliente_id">Cliente</label>
+                <select id="cliente_id" name="cliente_id">
+                    <option value="">— Sin cliente —</option>
+                    {% for c in clientes %}
+                    <option value="{{ c['id'] }}"
+                        {% if trabajo and trabajo['cliente_id'] == c['id'] %}selected
+                        {% elif cliente_id_preseleccionado == c['id'] %}selected
+                        {% endif %}>
+                        {{ c["nombre"] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="fecha">Fecha <span class="required">*</span></label>
+                <input type="date" id="fecha" name="fecha"
+                       value="{{ trabajo['fecha'] if trabajo else hoy }}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="descripcion">Descripción</label>
+                <input type="text" id="descripcion" name="descripcion"
+                       placeholder="Ej: Apertura + cambio de cerradura"
+                       value="{{ trabajo['descripcion'] or '' if trabajo else '' }}">
+            </div>
+
+            <div class="field-group">
+                <label for="monto_cobrado">Monto cobrado <span class="required">*</span></label>
+                <input type="number" id="monto_cobrado" name="monto_cobrado"
+                       step="0.01" min="0" required
+                       value="{{ trabajo['monto_cobrado'] if trabajo else '' }}">
+            </div>
+
+            <div class="field-group">
+                <label for="notas">Notas</label>
+                <textarea id="notas" name="notas" rows="2">{{ trabajo['notas'] or '' if trabajo else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="items-section">
+            <div class="seccion-header">
+                <h3 class="seccion-titulo">Materiales usados</h3>
+                <button type="button" class="btn-secondary" id="btn-agregar-item">
+                    <i class="bi bi-plus"></i> Agregar
+                </button>
+            </div>
+
+            <div id="items-lista">
+                {% for item in items %}
+                <div class="item-row">
+                    <div class="item-row-fields">
+                        <div class="field-group">
+                            <label>Material del stock</label>
+                            <select name="stock_id[]">
+                                <option value="">— Sin stock —</option>
+                                {% for s in stock %}
+                                <option value="{{ s['id'] }}"
+                                    {% if item['stock_id'] == s['id'] %}selected{% endif %}>
+                                    {{ s["tipo"] }} ({{ s["cantidad"] }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label>Descripción</label>
+                            <input type="text" name="descripcion[]"
+                                   value="{{ item['descripcion'] or '' }}">
+                        </div>
+                        <div class="item-row-inline">
+                            <div class="field-group">
+                                <label>Cantidad</label>
+                                <input type="number" name="cantidad[]"
+                                       min="1" value="{{ item['cantidad'] }}">
+                            </div>
+                            <div class="field-group">
+                                <label>Precio unit.</label>
+                                <input type="number" name="precio_unitario[]"
+                                       step="0.01" min="0" value="{{ item['precio_unitario'] }}">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-item">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                <i class="bi bi-check"></i>
+                {{ "Guardar cambios" if trabajo else "Registrar trabajo" }}
+            </button>
+            {% if trabajo %}
+            <form method="post" action="/trabajos/{{ trabajo['id'] }}/eliminar"
+                  onsubmit="return confirm('¿Eliminar este trabajo?')">
+                <button type="submit" class="btn-danger">
+                    <i class="bi bi-trash"></i> Eliminar
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const stockOpciones = `
+    <option value="">— Sin stock —</option>
+    {% for s in stock %}
+    <option value="{{ s['id'] }}">{{ s["tipo"] }} ({{ s["cantidad"] }})</option>
+    {% endfor %}
+`;
+
+function itemRowHTML() {
+    return `
+    <div class="item-row">
+        <div class="item-row-fields">
+            <div class="field-group">
+                <label>Material del stock</label>
+                <select name="stock_id[]">${stockOpciones}</select>
+            </div>
+            <div class="field-group">
+                <label>Descripción</label>
+                <input type="text" name="descripcion[]" placeholder="Ej: Cerradura Yale simple">
+            </div>
+            <div class="item-row-inline">
+                <div class="field-group">
+                    <label>Cantidad</label>
+                    <input type="number" name="cantidad[]" min="1" value="1">
+                </div>
+                <div class="field-group">
+                    <label>Precio unit.</label>
+                    <input type="number" name="precio_unitario[]" step="0.01" min="0" value="0">
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn-remove-item">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>`;
+}
+
+document.getElementById("btn-agregar-item").addEventListener("click", () => {
+    document.getElementById("items-lista").insertAdjacentHTML("beforeend", itemRowHTML());
+});
+
+document.getElementById("items-lista").addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-remove-item");
+    if (btn) btn.closest(".item-row").remove();
+});
+
+const fechaInput = document.getElementById("fecha");
+if (!fechaInput.value) {
+    fechaInput.value = new Date().toISOString().split("T")[0];
+}
+</script>
+{% endblock %}

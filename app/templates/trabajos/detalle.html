@@ -1,0 +1,81 @@
+<!-- app/templates/trabajos/detalle.html -->
+{% extends "base.html" %}
+{% block title %}Trabajo #{{ trabajo["id"] }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <a href="/trabajos" class="btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h2 class="page-title">Trabajo #{{ "%04d"|format(trabajo["id"]) }}</h2>
+        <a href="/trabajos/{{ trabajo['id'] }}/editar" class="btn-secondary">
+            <i class="bi bi-pencil"></i>
+        </a>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-calendar"></i> Fecha</span>
+            <span class="detail-value">{{ trabajo["fecha"] }}</span>
+        </div>
+        {% if trabajo["cliente_nombre"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-person"></i> Cliente</span>
+            <a href="/clientes/{{ trabajo['cliente_id'] }}" class="detail-value link">
+                {{ trabajo["cliente_nombre"] }}
+            </a>
+        </div>
+        {% endif %}
+        {% if trabajo["descripcion"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-card-text"></i> Descripción</span>
+            <span class="detail-value">{{ trabajo["descripcion"] }}</span>
+        </div>
+        {% endif %}
+        {% if trabajo["notas"] %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-sticky"></i> Notas</span>
+            <span class="detail-value">{{ trabajo["notas"] }}</span>
+        </div>
+        {% endif %}
+        <div class="detail-row">
+            <span class="detail-label"><i class="bi bi-cash"></i> Total cobrado</span>
+            <span class="detail-value monto-grande">${{ "%.0f"|format(trabajo["monto_cobrado"]) }}</span>
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="seccion">
+        <h3 class="seccion-titulo">Materiales usados</h3>
+        <div class="tabla-items">
+            <div class="tabla-header">
+                <span>Material</span>
+                <span>Cant.</span>
+                <span>P. unit.</span>
+                <span>Subtotal</span>
+            </div>
+            {% for item in items %}
+            <div class="tabla-row">
+                <span>{{ item["descripcion"] or item["stock_tipo"] or "—" }}</span>
+                <span>{{ item["cantidad"] }}</span>
+                <span>${{ "%.0f"|format(item["precio_unitario"]) }}</span>
+                <span>${{ "%.0f"|format(item["cantidad"] * item["precio_unitario"]) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="invoice-actions">
+        <a href="/invoices/{{ trabajo['id'] }}/vista" class="btn-secondary" target="_blank">
+            <i class="bi bi-eye"></i> Ver invoice
+        </a>
+        <a href="/invoices/{{ trabajo['id'] }}/pdf" class="btn-primary">
+            <i class="bi bi-download"></i> Descargar PDF
+        </a>
+    </div>
+
+</div>
+{% endblock %}
