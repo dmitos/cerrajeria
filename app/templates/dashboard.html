@@ -1,0 +1,70 @@
+<!-- app/templates/dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <h2 class="page-title">Dashboard</h2>
+    </div>
+
+    {% if alertas_stock %}
+    <div class="alerta-stock">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+            <strong>Stock bajo</strong>
+            <ul class="alerta-lista">
+                {% for item in alertas_stock %}
+                <li>{{ item["tipo"] }} — {{ item["cantidad"] }} unidades</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <a href="/stock" class="btn-alerta">Ver stock</a>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-grid">
+        <a href="/clientes" class="dash-card">
+            <i class="bi bi-people dash-card-icon"></i>
+            <div class="dash-card-label">Clientes</div>
+            <div class="dash-card-count">{{ total_clientes }}</div>
+        </a>
+        <a href="/trabajos" class="dash-card">
+            <i class="bi bi-briefcase dash-card-icon"></i>
+            <div class="dash-card-label">Trabajos</div>
+            <div class="dash-card-count">{{ total_trabajos }}</div>
+        </a>
+        <a href="/stock" class="dash-card">
+            <i class="bi bi-box-seam dash-card-icon"></i>
+            <div class="dash-card-label">Items en stock</div>
+            <div class="dash-card-count">{{ total_stock }}</div>
+        </a>
+        <a href="/trabajos/nuevo" class="dash-card dash-card-accent">
+            <i class="bi bi-plus-circle dash-card-icon"></i>
+            <div class="dash-card-label">Nuevo trabajo</div>
+        </a>
+    </div>
+
+    {% if trabajos_recientes %}
+    <div class="seccion">
+        <h3 class="seccion-titulo">Últimos trabajos</h3>
+        <div class="lista-recientes">
+            {% for t in trabajos_recientes %}
+            <a href="/trabajos/{{ t['id'] }}" class="item-reciente">
+                <div class="item-reciente-info">
+                    <span class="item-reciente-desc">{{ t["descripcion"] or "Sin descripción" }}</span>
+                    <span class="item-reciente-cliente">{{ t["cliente_nombre"] or "Sin cliente" }}</span>
+                </div>
+                <div class="item-reciente-derecha">
+                    <span class="item-reciente-monto">${{ "%.0f"|format(t["monto_cobrado"]) }}</span>
+                    <span class="item-reciente-fecha">{{ t["fecha"] }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
