@@ -1,0 +1,331 @@
+<!-- app/templates/invoice/invoice.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ "%04d"|format(trabajo["id"]) }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #0f1117;
+            --bg2:     #181c26;
+            --border:  #2a2f42;
+            --text:    #e8eaf0;
+            --muted:   #7a82a0;
+            --accent:  #f5a623;
+            --success: #4caf82;
+            --font:    'DM Sans', sans-serif;
+            --mono:    'DM Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem 1rem;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .invoice-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .invoice-brand-nombre {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .invoice-brand-sub {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .invoice-numero {
+            text-align: right;
+        }
+        .invoice-numero-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .invoice-numero-valor {
+            font-family: var(--mono);
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .invoice-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .meta-bloque {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+        }
+        .meta-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+        .meta-valor {
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .meta-valor-muted { color: var(--muted); font-size: 0.82rem; }
+
+        .invoice-items {
+            margin-bottom: 1.5rem;
+        }
+        .items-titulo {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.6rem;
+        }
+        .items-tabla {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .items-tabla-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 0.6rem 1rem;
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+        }
+        .items-tabla-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            padding: 0.75rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .items-tabla-row:last-child { border-bottom: none; }
+        .items-tabla-row span:last-child {
+            font-family: var(--mono);
+            color: var(--success);
+        }
+
+        .invoice-resumen {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .resumen-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.7rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .resumen-row:last-child { border-bottom: none; }
+        .resumen-label { color: var(--muted); }
+        .resumen-valor { font-family: var(--mono); }
+        .resumen-row-total {
+            background: var(--bg);
+            padding: 1rem;
+        }
+        .resumen-row-total .resumen-label {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .resumen-row-total .resumen-valor {
+            color: var(--success);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .invoice-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        {% if not pdf_mode %}
+        .invoice-acciones {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+        .btn-accion {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            padding: 0.55rem 1.1rem;
+            font-family: var(--font);
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: border-color 0.15s;
+        }
+        .btn-accion:hover { border-color: var(--accent); color: var(--text); }
+        .btn-accion-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0f1117;
+            font-weight: 600;
+        }
+        .btn-accion-primary:hover { background: #e8903a; border-color: #e8903a; color: #0f1117; }
+        {% endif %}
+
+        @media print {
+            body { background: white; color: #111; padding: 1rem; }
+            :root {
+                --bg: white;
+                --bg2: #f5f5f5;
+                --border: #ddd;
+                --text: #111;
+                --muted: #666;
+                --accent: #c47d0a;
+                --success: #2a7a50;
+            }
+            .invoice-acciones { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    {% if not pdf_mode %}
+    <div class="invoice-acciones">
+        <a href="/trabajos/{{ trabajo['id'] }}" class="btn-accion">
+            ← Volver
+        </a>
+        <a href="/invoices/{{ trabajo['id'] }}/pdf" class="btn-accion btn-accion-primary">
+            ↓ Descargar PDF
+        </a>
+        <button onclick="window.print()" class="btn-accion">
+            Imprimir
+        </button>
+    </div>
+    {% endif %}
+
+    <div class="invoice-header">
+        <div class="invoice-brand">
+            <span class="invoice-brand-nombre">Cerrajero</span>
+            <span class="invoice-brand-sub">Servicio de cerrajería</span>
+        </div>
+        <div class="invoice-numero">
+            <div class="invoice-numero-label">Invoice</div>
+            <div class="invoice-numero-valor">#{{ "%04d"|format(trabajo["id"]) }}</div>
+        </div>
+    </div>
+
+    <div class="invoice-meta">
+        <div class="meta-bloque">
+            <div class="meta-label">Cliente</div>
+            <div class="meta-valor">
+                {% if trabajo["cliente_nombre"] %}
+                    {{ trabajo["cliente_nombre"] }}
+                    {% if trabajo["cliente_telefono"] %}
+                    <div class="meta-valor-muted">{{ trabajo["cliente_telefono"] }}</div>
+                    {% endif %}
+                    {% if trabajo["cliente_direccion"] %}
+                    <div class="meta-valor-muted">{{ trabajo["cliente_direccion"] }}</div>
+                    {% endif %}
+                {% else %}
+                    <span style="color: var(--muted)">Sin cliente registrado</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="meta-bloque">
+            <div class="meta-label">Fecha</div>
+            <div class="meta-valor">{{ trabajo["fecha"] }}</div>
+            {% if trabajo["descripcion"] %}
+            <div class="meta-label" style="margin-top: 0.6rem">Trabajo</div>
+            <div class="meta-valor">{{ trabajo["descripcion"] }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="invoice-items">
+        <div class="items-titulo">Materiales y servicios</div>
+        <div class="items-tabla">
+            <div class="items-tabla-header">
+                <span>Descripción</span>
+                <span>Cant.</span>
+                <span>P. unit.</span>
+                <span>Subtotal</span>
+            </div>
+            {% for item in items %}
+            <div class="items-tabla-row">
+                <span>{{ item["descripcion"] or item["stock_tipo"] or "—" }}</span>
+                <span>{{ item["cantidad"] }}</span>
+                <span>${{ "%.0f"|format(item["precio_unitario"]) }}</span>
+                <span>${{ "%.0f"|format(item["cantidad"] * item["precio_unitario"]) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="invoice-resumen">
+        {% if items %}
+        <div class="resumen-row">
+            <span class="resumen-label">Subtotal materiales</span>
+            <span class="resumen-valor">${{ "%.0f"|format(subtotal) }}</span>
+        </div>
+        {% set mano_obra = total - subtotal %}
+        {% if mano_obra > 0 %}
+        <div class="resumen-row">
+            <span class="resumen-label">Mano de obra</span>
+            <span class="resumen-valor">${{ "%.0f"|format(mano_obra) }}</span>
+        </div>
+        {% endif %}
+        {% endif %}
+        <div class="resumen-row resumen-row-total">
+            <span class="resumen-label">Total</span>
+            <span class="resumen-valor">${{ "%.0f"|format(total) }}</span>
+        </div>
+    </div>
+
+    {% if trabajo["notas"] %}
+    <div style="margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--muted)">
+        <strong style="color: var(--text)">Notas:</strong> {{ trabajo["notas"] }}
+    </div>
+    {% endif %}
+
+    <div class="invoice-footer">
+        Gracias por su confianza
+    </div>
+
+</body>
+</html>
