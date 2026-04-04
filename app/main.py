@@ -5,7 +5,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 
-from app.database import init_db
+from app.database import init_db, get_db
 from app.auth import crear_sesion, cerrar_sesion, verificar_sesion, login_valido
 from app.routers import clientes, trabajos, stock, invoices
 
@@ -57,5 +57,41 @@ async def logout():
 async def dashboard(
     request: Request,
     usuario: str = Depends(verificar_sesion),
+    db=Depends(get_db),
 ):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+    cursor = await db.execute("SELECT COUNT(*) as total FROM clientes")
+    row = await cursor.fetchone()
+    total_clientes = row["total"]
+
+    cursor = await db.execute("SELECT COUNT(*) as total FROM trabajos")
+    row = await cursor.fetchone()
+    total_trabajos = row["total"]
+
+    cursor = await db.execute("SELECT COUNT(*) as total FROM stock")
+    row = await cursor.fetchone()
+    total_stock = row["total"]
+
+    cursor = await db.execute(
+        "SELECT * FROM stock WHERE cantidad <= umbral_alerta ORDER BY tipo"
+    )
+    alertas_stock = await cursor.fetchall()
+
+    cursor = await db.execute(
+        """
+        SELECT t.*, c.nombre as cliente_nombre
+        FROM trabajos t
+        LEFT JOIN clientes c ON t.cliente_id = c.id
+        ORDER BY t.fecha DESC
+        LIMIT 5
+        """
+    )
+    trabajos_recientes = await cursor.fetchall()
+
+    return templates.TemplateResponse("dashboard.html", {
+        "request": request,
+        "total_clientes": total_clientes,
+        "total_trabajos": total_trabajos,
+        "total_stock": total_stock,
+        "alertas_stock": alertas_stock,
+        "trabajos_recientes": trabajos_recientes,
+    })
