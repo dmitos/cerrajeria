@@ -24,10 +24,10 @@ async def listar_trabajos(
             SELECT t.*, c.nombre as cliente_nombre
             FROM trabajos t
             LEFT JOIN clientes c ON t.cliente_id = c.id
-            WHERE c.nombre LIKE ? OR t.descripcion LIKE ?
+            WHERE c.nombre LIKE ? OR c.telefono LIKE ? OR t.descripcion LIKE ?
             ORDER BY t.fecha DESC
             """,
-            (f"%{buscar}%", f"%{buscar}%"),
+            (f"%{buscar}%", f"%{buscar}%", f"%{buscar}%"),
         )
     else:
         cursor = await db.execute(
