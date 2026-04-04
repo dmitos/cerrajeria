@@ -77,7 +77,7 @@ cerrajero/
 │   └── static/
 │       └── style.css     # Bootstrap 5 CDN + ajustes
 └── data/
-└── cerrajero.db      # Volumen Docker, persiste entre reinicios
+	└── cerrajero.db      # Volumen Docker, persiste entre reinicios
 ```
 
 ## Setup inicial
