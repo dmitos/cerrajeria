@@ -153,6 +153,10 @@ Puerto externo: `8100` → puerto interno del contenedor: `8000`.
 
 El archivo `data/cerrajero.db` se monta como volumen para que la base de datos persista entre reinicios del contenedor.
 
+- Documentar comando para borrar archivo de BD
+```rm data/cerrajero.db```
+- Explicar que al reiniciar se crea BD vacía automáticamente
+
 ## Commits
 
 - [x] `init: estructura base del proyecto`
