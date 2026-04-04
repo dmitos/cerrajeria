@@ -180,7 +180,7 @@ El archivo `data/cerrajero.db` se monta como volumen para que la base de datos p
 - [x] `feat: dashboard — contadores, alertas de stock y últimos trabajos`
 - [x] `feat: Dockerfile y docker-compose.yml`
 - [x] `chore: cambiar puerto externo a 8100`
-- [x] `refac: Agregado botón "Cancelar" en crear/editar trabajo
-- [x] `refac: Botón "Eliminar" movido al formulario de edición (solo visible al editar)
-- [x] `refac: Removido botón eliminar de página de detalle
-- [x] `refac: Mejorada búsqueda: ahora incluye teléfono del cliente
+- [x] `refac: Agregado botón "Cancelar" en crear/editar trabajo`
+- [x] `refac: Botón "Eliminar" movido al formulario de edición (solo visible al editar)`
+- [x] `refac: Removido botón eliminar de página de detalle`
+- [x] `refac: Mejorada búsqueda: ahora incluye teléfono del cliente`
