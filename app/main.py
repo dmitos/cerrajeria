@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from app.database import init_db, get_db
 from app.auth import crear_sesion, cerrar_sesion, verificar_sesion, login_valido
-from app.routers import clientes, trabajos, stock, invoices
+from app.routers import clientes, trabajos, stock, invoices, estadisticas
 
 
 @asynccontextmanager
@@ -24,6 +24,7 @@ app.include_router(clientes.router)
 app.include_router(trabajos.router)
 app.include_router(stock.router)
 app.include_router(invoices.router)
+app.include_router(estadisticas.router)
 
 
 @app.get("/")
@@ -33,7 +34,7 @@ async def root():
 
 @app.get("/login")
 async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request, "login.html", {"request": request})
 
 
 @app.post("/login")
@@ -87,7 +88,7 @@ async def dashboard(
     )
     trabajos_recientes = await cursor.fetchall()
 
-    return templates.TemplateResponse("dashboard.html", {
+    return templates.TemplateResponse(request, "dashboard.html", {
         "request": request,
         "total_clientes": total_clientes,
         "total_trabajos": total_trabajos,

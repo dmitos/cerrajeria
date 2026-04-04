@@ -1,0 +1,193 @@
+<!-- app/templates/estadisticas/index.html -->
+{% extends "base.html" %}
+{% block title %}Estadísticas{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <h2 class="page-title">Estadísticas</h2>
+    </div>
+
+    <!-- Selector de período -->
+    <div class="periodo-tabs">
+        <a href="/estadisticas?periodo=hoy"
+           class="periodo-tab {% if periodo == 'hoy' %}active{% endif %}">
+            Hoy
+        </a>
+        <a href="/estadisticas?periodo=semana"
+           class="periodo-tab {% if periodo == 'semana' %}active{% endif %}">
+            Esta semana
+        </a>
+        <a href="/estadisticas?periodo=mes"
+           class="periodo-tab {% if periodo == 'mes' %}active{% endif %}">
+            Este mes
+        </a>
+        <a href="#personalizado"
+           class="periodo-tab {% if periodo == 'personalizado' %}active{% endif %}">
+            Personalizado
+        </a>
+    </div>
+
+    <!-- Rango personalizado -->
+    <form method="get" action="/estadisticas" class="periodo-custom"
+          id="personalizado"
+          {% if periodo != 'personalizado' %}style="display:none"{% endif %}>
+        <input type="hidden" name="periodo" value="personalizado">
+        <div class="periodo-custom-fields">
+            <div class="field-group">
+                <label>Desde</label>
+                <input type="date" name="desde" value="{{ fecha_desde if periodo == 'personalizado' else '' }}">
+            </div>
+            <div class="field-group">
+                <label>Hasta</label>
+                <input type="date" name="hasta" value="{{ fecha_hasta if periodo == 'personalizado' else '' }}">
+            </div>
+            <button type="submit" class="btn-primary">
+                <i class="bi bi-search"></i> Ver
+            </button>
+        </div>
+    </form>
+
+    {% if periodo != 'hoy' %}
+    <div class="periodo-rango">
+        <i class="bi bi-calendar-range"></i>
+        {{ fecha_desde }} — {{ fecha_hasta }}
+    </div>
+    {% endif %}
+
+    <!-- Métricas principales -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Trabajos</div>
+            <div class="stat-valor">{{ total_trabajos }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total cobrado</div>
+            <div class="stat-valor stat-verde">${{ "%.0f"|format(total_cobrado) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Promedio por trabajo</div>
+            <div class="stat-valor">${{ "%.0f"|format(promedio) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Materiales</div>
+            <div class="stat-valor stat-muted">${{ "%.0f"|format(total_materiales) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Mano de obra</div>
+            <div class="stat-valor stat-verde">${{ "%.0f"|format(total_mano_obra) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Sin cliente</div>
+            <div class="stat-valor {% if sin_cliente > 0 %}stat-alerta{% endif %}">
+                {{ sin_cliente }}
+            </div>
+        </div>
+    </div>
+
+    {% if total_trabajos == 0 %}
+    <div class="empty-state">
+        <i class="bi bi-bar-chart"></i>
+        <p>Sin trabajos en este período</p>
+    </div>
+    {% else %}
+
+    <!-- Stock más usado -->
+    {% if stock_mas_usado %}
+    <div class="seccion">
+        <h3 class="seccion-titulo">Materiales más usados</h3>
+        <div class="tabla-items">
+            <div class="tabla-header" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>Material</span>
+                <span>Unidades</span>
+                <span>Monto</span>
+            </div>
+            {% for item in stock_mas_usado %}
+            <div class="tabla-row" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>{{ item["nombre"] }}</span>
+                <span>{{ item["cantidad_total"] }}</span>
+                <span>${{ "%.0f"|format(item["monto_total"]) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Días más activos -->
+    {% if dias_activos %}
+    <div class="seccion">
+        <h3 class="seccion-titulo">Días más activos</h3>
+        <div class="tabla-items">
+            <div class="tabla-header" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>Fecha</span>
+                <span>Trabajos</span>
+                <span>Total</span>
+            </div>
+            {% for dia in dias_activos %}
+            <div class="tabla-row" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>{{ dia["fecha"] }}</span>
+                <span>{{ dia["cantidad"] }}</span>
+                <span>${{ "%.0f"|format(dia["total"]) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Días de la semana -->
+    {% if dias_semana and periodo != 'hoy' %}
+    <div class="seccion">
+        <h3 class="seccion-titulo">Por día de la semana</h3>
+        <div class="tabla-items">
+            <div class="tabla-header" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>Día</span>
+                <span>Trabajos</span>
+                <span>Total</span>
+            </div>
+            {% for dia in dias_semana %}
+            <div class="tabla-row" style="grid-template-columns: 2fr 1fr 1fr">
+                <span>{{ dia["dia_semana"] }}</span>
+                <span>{{ dia["cantidad"] }}</span>
+                <span>${{ "%.0f"|format(dia["total"]) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Trabajos del período -->
+    <div class="seccion">
+        <h3 class="seccion-titulo">Trabajos del período</h3>
+        <div class="lista-cards">
+            {% for t in trabajos %}
+            <a href="/trabajos/{{ t['id'] }}" class="list-card">
+                <div class="list-card-main">
+                    <span class="list-card-title">{{ t["descripcion"] or "Sin descripción" }}</span>
+                    <span class="list-card-sub">
+                        {{ t["cliente_nombre"] or "Sin cliente" }} &middot; {{ t["fecha"] }}
+                    </span>
+                </div>
+                <div class="list-card-right">
+                    <span class="monto">${{ "%.0f"|format(t["monto_cobrado"]) }}</span>
+                    <i class="bi bi-chevron-right list-card-arrow"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelector('a[href="#personalizado"]').addEventListener("click", function(e) {
+    e.preventDefault();
+    const el = document.getElementById("personalizado");
+    el.style.display = el.style.display === "none" ? "block" : "none";
+});
+</script>
+{% endblock %}
