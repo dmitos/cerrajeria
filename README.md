@@ -47,6 +47,7 @@ El stock se descuenta automáticamente al guardar los items_trabajo.
 Las alertas de stock se evalúan en tiempo real en el dashboard cuando la cantidad baja del umbral configurado.
 
 ## Estructura del proyecto
+```
 cerrajero/
 ├── README.md
 ├── docker-compose.yml
@@ -77,6 +78,7 @@ cerrajero/
 │       └── style.css     # Bootstrap 5 CDN + ajustes
 └── data/
 └── cerrajero.db      # Volumen Docker, persiste entre reinicios
+```
 
 ## Setup inicial
 ```bash
