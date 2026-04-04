@@ -21,7 +21,7 @@ async def listar_stock(
 
     alertas = [i for i in items if i["cantidad"] <= i["umbral_alerta"]]
 
-    return templates.TemplateResponse("stock/lista.html", {
+    return templates.TemplateResponse(request, "stock/lista.html", {
         "request": request,
         "items": items,
         "alertas": alertas,
@@ -33,7 +33,7 @@ async def nuevo_item_page(
     request: Request,
     usuario: str = Depends(verificar_sesion),
 ):
-    return templates.TemplateResponse("stock/form.html", {
+    return templates.TemplateResponse(request, "stock/form.html", {
         "request": request,
         "item": None,
     })
@@ -67,7 +67,7 @@ async def editar_item_page(
     item = await cursor.fetchone()
     if not item:
         return RedirectResponse(url="/stock", status_code=303)
-    return templates.TemplateResponse("stock/form.html", {
+    return templates.TemplateResponse(request, "stock/form.html", {
         "request": request,
         "item": item,
     })
