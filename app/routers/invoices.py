@@ -52,7 +52,7 @@ async def vista_invoice(
 
     subtotal = sum(i["cantidad"] * i["precio_unitario"] for i in items)
 
-    return templates.TemplateResponse("invoice/invoice.html", {
+    return templates.TemplateResponse(request, "invoice/invoice.html", {
         "request": request,
         "trabajo": trabajo,
         "items": items,

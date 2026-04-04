@@ -24,15 +24,23 @@ def cerrar_sesion(response: RedirectResponse) -> RedirectResponse:
     response.delete_cookie("sesion")
     return response
 
-def verificar_sesion(request: Request) -> str:
+def verificar_sesion(request: Request):
     token = request.cookies.get("sesion")
     if not token:
-        raise HTTPException(status_code=401, detail="No autenticado")
+        raise HTTPException(
+            status_code=307,
+            headers={"Location": "/login"},
+            detail="No autenticado"
+        )
     try:
         usuario = serializer.loads(token, max_age=60 * 60 * 24 * 30)
         return usuario
     except (BadSignature, SignatureExpired):
-        raise HTTPException(status_code=401, detail="Sesión inválida o expirada")
+        raise HTTPException(
+            status_code=307,
+            headers={"Location": "/login"},
+            detail="Sesión inválida o expirada"
+        )
 
 def login_valido(usuario: str, password: str) -> bool:
     return usuario == USUARIO and password == PASSWORD

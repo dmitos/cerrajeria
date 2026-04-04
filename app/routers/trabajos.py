@@ -39,7 +39,7 @@ async def listar_trabajos(
             """
         )
     trabajos = await cursor.fetchall()
-    return templates.TemplateResponse("trabajos/lista.html", {
+    return templates.TemplateResponse(request, "trabajos/lista.html", {
         "request": request,
         "trabajos": trabajos,
         "buscar": buscar or "",
@@ -57,7 +57,7 @@ async def nuevo_trabajo_page(
     clientes = await cursor.fetchall()
     cursor = await db.execute("SELECT * FROM stock ORDER BY tipo")
     stock = await cursor.fetchall()
-    return templates.TemplateResponse("trabajos/form.html", {
+    return templates.TemplateResponse(request, "trabajos/form.html", {
         "request": request,
         "trabajo": None,
         "items": [],
@@ -121,7 +121,7 @@ async def ver_trabajo(
         (trabajo_id,),
     )
     items = await cursor.fetchall()
-    return templates.TemplateResponse("trabajos/detalle.html", {
+    return templates.TemplateResponse(request, "trabajos/detalle.html", {
         "request": request,
         "trabajo": trabajo,
         "items": items,
@@ -148,7 +148,7 @@ async def editar_trabajo_page(
     clientes = await cursor.fetchall()
     cursor = await db.execute("SELECT * FROM stock ORDER BY tipo")
     stock = await cursor.fetchall()
-    return templates.TemplateResponse("trabajos/form.html", {
+    return templates.TemplateResponse(request, "trabajos/form.html", {
         "request": request,
         "trabajo": trabajo,
         "items": items,

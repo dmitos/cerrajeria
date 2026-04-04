@@ -26,7 +26,7 @@ async def listar_clientes(
     else:
         cursor = await db.execute("SELECT * FROM clientes ORDER BY nombre")
     clientes = await cursor.fetchall()
-    return templates.TemplateResponse("clientes/lista.html", {
+    return templates.TemplateResponse(request, "clientes/lista.html", {
         "request": request,
         "clientes": clientes,
         "buscar": buscar or "",
@@ -38,7 +38,7 @@ async def nuevo_cliente_page(
     request: Request,
     usuario: str = Depends(verificar_sesion),
 ):
-    return templates.TemplateResponse("clientes/form.html", {
+    return templates.TemplateResponse(request, "clientes/form.html", {
         "request": request,
         "cliente": None,
     })
@@ -78,7 +78,7 @@ async def ver_cliente(
         (cliente_id,),
     )
     trabajos = await cursor.fetchall()
-    return templates.TemplateResponse("clientes/detalle.html", {
+    return templates.TemplateResponse(request, "clientes/detalle.html", {
         "request": request,
         "cliente": cliente,
         "trabajos": trabajos,
@@ -96,7 +96,7 @@ async def editar_cliente_page(
     cliente = await cursor.fetchone()
     if not cliente:
         return RedirectResponse(url="/clientes", status_code=303)
-    return templates.TemplateResponse("clientes/form.html", {
+    return templates.TemplateResponse(request, "clientes/form.html", {
         "request": request,
         "cliente": cliente,
     })
